@@ -1,0 +1,260 @@
+<html lang="en" data-theme="pro-glow">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My todo tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-chart-line-up" style="color:var(--primary-purple);"></i> <span class="app-title-text">My <todo style="background: var(--gradient-primary); padding: 0px 5px; border-radius: 5px;">to-do</todo> Tracker</span> <span
+                class="app-version-tag" style="font-size:0.75rem; opacity:0.5; font-weight:300;">v3.5</span></h1>
+        <div class="header-actions">
+            <button class="theme-toggle-btn" id="clearAllDataBtn"
+                style="background:transparent; border-color:var(--border-color); font-size: 0.8rem;">
+                <i class="fa-solid fa-trash-can"></i> <span class="btn-label">Clear All Data</span>
+            </button>
+            <button class="theme-toggle-btn" id="copyPrevMonthBtn"
+                style="background:transparent; border-color:var(--border-color); font-size: 0.8rem;">
+                <i class="fa-solid fa-copy"></i> <span class="btn-label">Clone Previous Month Categories</span>
+            </button>
+            <button class="theme-toggle-btn" id="themeToggle">
+                <i class="fa-solid fa-palette"></i> <span class="btn-label">Theme</span>
+
+            </button>
+        </div>
+    </header>
+
+    <div class="app-container">
+
+        <div class="sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <span><i class="fa-solid fa-folder-tree"></i> Categories Layout</span>
+                <i class="fa-solid fa-circle-info"
+                    title="To-dos and Categories are fully customized per Month + Year choice."></i>
+            </div>
+            <div class="categories-list" id="categoriesContainer"></div>
+            <div class="sidebar-footer">
+                <div class="input-group category-input-wrapper">
+                    <div class="input-group category-icon-group" style="height:40px;">
+                        <i class="fa-solid fa-tags input-icon"></i>
+                        <input type="text" id="categoryInput" placeholder="Create new category">
+                    </div>
+                    <button id="addCategoryBtn" class="btn-refined-category"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Toggle sidebar">
+            <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
+        <div class="main-content" id="rightWorkspaceContainer">
+
+            <div class="dashboard-header">
+                <div>
+                    <h2 id="activeCategoryHeading"
+                        style="font-family: var(--font-headings); font-size:1.2rem; display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-folder-open" style="color:var(--primary-purple-light);"></i> Selected
+                        Category
+                    </h2>
+                </div>
+
+                <div class="month-year-controls">
+                    
+                    <div class="month-display-box" id="monthBoxContainer"
+                        title="Click to rename this month layout configuration">
+                        <div id="monthLabelContainer" style="display:flex; align-items:center; gap:8px;"></div>
+                    </div>
+                    <button class="control-sub-btn" id="prevMonthBtn"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="control-sub-btn" id="nextMonthBtn"><i class="fa-solid fa-chevron-right"></i></button>
+
+                    <div class="input-group" style="max-width: 110px; height: 38px;">
+                        <input type="number" id="manualYearInput" class="input-year-clean" value="2026" min="1900"
+                            max="2100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="card">
+                    <div class="action-heading-btn-row">
+                        <h3 style="font-size:0.95rem; font-family: var(--font-headings);"><i
+                                class="fa-solid fa-chart-pie"></i> Completion Breakdown</h3>
+                    </div>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="pieChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="action-heading-btn-row">
+                        <h3 style="font-size:0.95rem; font-family: var(--font-headings);"><i
+                                class="fa-solid fa-chart-line"></i> Line Metric</h3>
+                        <button class="small-action-btn" id="downloadLineGraphBtn"><i
+                                class="fa-solid fa-circle-arrow-down"></i> Download</button>
+                    </div>
+                    <div style="position: relative; width: 100%; height: 220px;">
+                        <canvas id="lineChartCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workspace-grid" id="taskWorkspaceGrid">
+
+                <div class="card" id="taskMainCardSection">
+                    <div class="action-heading-btn-row"
+                        style="align-items: flex-start; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+                            <div class="action-heading-btn-row"
+                                style="align-items: flex-start; margin-bottom: 15px; width: 100%;">
+                                <div style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                        <h3
+                                            style="font-size:1rem; font-family: var(--font-headings); display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa-solid fa-list-check"></i> <span
+                                                id="liveCurrentDateDisplay">Active Workspace Tasks</span>
+                                        </h3>
+                                        <span id="liveCountdownTimeDisplay"
+                                            style="font-size: 0.85rem; font-weight: 600; font-family: var(--font-body); color: var(--primary-purple-light);">00h
+                                            00m 00s remaining</span>
+                                    </div>
+                                    <div id="workspaceTaskStatsCounter"
+                                        style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">0/0
+                                        completed</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="todo-add-row"
+                        style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                        <div class="input-group" style="height: 42px;">
+                            <i class="fa-solid fa-square-poll-horizontal input-icon"></i>
+                            <input type="text" id="todoTaskInput" placeholder="Specify new goal title...">
+                            <button id="addTodoBtn" class="btn-refined-append"><i class="fa-solid fa-plus-circle"></i>
+                                <label>Append</label></button>
+                        </div>
+                    </div>
+                    <div class="todo-list-table" id="todoRowsContainer"></div>
+                </div>
+
+                <div class="alarm-panel locked-faded" id="alarmUISectionBlock">
+                    <div>
+                        <h4
+                            style="font-size:0.9rem; font-family:var(--font-headings); margin-bottom:4px; color:var(--primary-purple-light);">
+                            <i class="fa-solid fa-sliders"></i> Adjust Framework Bounds
+                        </h4>
+                        <div id="targetTaskLockIndicator"
+                            style="font-size:0.75rem; color:var(--text-muted); margin-bottom:20px; font-weight:500; font-style:italic;">
+                            To unlock, click this <i class="fa-solid fa-hourglass-half"></i> icon of a specific task's
+                            row.
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:20px;">
+                            <div>
+                                <h5
+                                    style="font-size:0.75rem; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">
+                                    <i class="fa-solid fa-hourglass-start"></i> Start Timing Frame
+                                </h5>
+                                <div class="alarm-clock-row">
+                                    <div class="alarm-box-field">
+                                        <input type="number" id="alarmStartHH" class="alarm-input-scroll" value="09"
+                                            min="0" max="24">
+                                        <span>Hours</span>
+                                    </div>
+                                    <div class="alarm-divider-dots">:</div>
+                                    <div class="alarm-box-field">
+                                        <input type="number" id="alarmStartMM" class="alarm-input-scroll" value="00"
+                                            min="0" max="60">
+                                        <span>Mins</span>
+                                    </div>
+                                    <div class="alarm-box-field" style="margin-left:5px;">
+                                        <select id="alarmStartAMPM"
+                                            style="background:var(--surface-light); border:1px solid var(--border-color); color:var(--text-main); padding:8px; border-radius:4px; font-weight:600; outline:none;">
+                                            <option value="AM">AM</option>
+                                            <option value="PM">PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5
+                                    style="font-size:0.75rem; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">
+                                    <i class="fa-solid fa-hourglass-end"></i> End Timing Frame
+                                </h5>
+                                <div class="alarm-clock-row">
+                                    <div class="alarm-box-field">
+                                        <input type="number" id="alarmEndHH" class="alarm-input-scroll" value="10"
+                                            min="0" max="24">
+                                        <span>Hours</span>
+                                    </div>
+                                    <div class="alarm-divider-dots">:</div>
+                                    <div class="alarm-box-field">
+                                        <input type="number" id="alarmEndMM" class="alarm-input-scroll" value="00"
+                                            min="0" max="60">
+                                        <span>Mins</span>
+                                    </div>
+                                    <div class="alarm-box-field" style="margin-left:5px;">
+                                        <select id="alarmEndAMPM"
+                                            style="background:var(--surface-light); border:1px solid var(--border-color); color:var(--text-main); padding:8px; border-radius:4px; font-weight:600; outline:none;">
+                                            <option value="AM">AM</option>
+                                            <option value="PM">PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="small-action-btn" id="saveAlarmConfigBtn"
+                        style="background:var(--gradient-primary); color:white; border:none; padding:12px; font-weight:600; width:100%; justify-content:center; border-radius:6px;">
+                        <i class="fa-solid fa-circle-check"></i> Lock Parameters Framework
+                    </button>
+                </div>
+
+                <div class="card monthly-progress-table" style="grid-column: 1 / -1;">
+                    <div class="action-heading-btn-row">
+                        <h3 id="matrixCalendarTitleHeading" style="font-size:1rem; font-family: var(--font-headings);">
+                            <i class="fa-solid fa-calendar-grid"></i> Monthly Progress Matrix Calendar (1 - 31)
+                        </h3>
+                        <button class="small-action-btn" id="uncheckAllBtn"
+                            style="color:var(--accent-pink); border-color:rgba(255,94,168,0.25);"><i
+                                class="fa-solid fa-rotate-left"></i> Reset</button>
+                    </div>
+
+                    <div class="matrix-table-container">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr id="matrixHeaderRow"></tr>
+                            </thead>
+                            <tbody id="matrixBodyContainer"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="script.js">
+    </script>
+</body>
+
+</html>
